@@ -1,0 +1,90 @@
+{
+  "skill_name": "knowledgebase (the brief)",
+  "evals": [
+    {
+      "id": 0,
+      "name": "bare-field-guide",
+      "prompt": "Field guide on PostgreSQL logical replication.",
+      "expected_output": "A short brief block (type field guide, open aspects, practitioners as the audience, the resolved brand, a new folder in the current directory, standard depth), then the build starts with no question to the user.",
+      "assertions": [
+        { "text": "The knowledgebase skill loads and reads references/types/field-guide.md" },
+        { "text": "A brief is stated before any research, naming type, aspects, audience, brand, location and depth" },
+        { "text": "The location is a new folder in the current directory" },
+        { "text": "No question is put to the user before the work starts" }
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "survey-with-named-options",
+      "prompt": "Survey of Pinecone, Weaviate, Qdrant and pgvector for a platform team.",
+      "expected_output": "The brief names the survey type and a platform team as the audience. The planned site covers exactly the four named options, with a comparison page, one profile per option and a how-to-choose page.",
+      "assertions": [
+        { "text": "The brief's type is survey and references/types/survey.md is read" },
+        { "text": "The audience in the brief is a platform team" },
+        { "text": "The options are exactly Pinecone, Weaviate, Qdrant and pgvector, with none added or dropped" },
+        { "text": "The page list has a comparison page, one profile page per option, a how-to-choose page and a maintenance page" },
+        { "text": "Each option gets its own research brief, and every option's brief asks the same questions" }
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "survey-without-options",
+      "prompt": "Survey of managed vector databases.",
+      "expected_output": "The skill picks the options itself, and the index page says how they were chosen and which were left out.",
+      "assertions": [
+        { "text": "The brief's type is survey" },
+        { "text": "The options are chosen without asking the user for a list" },
+        { "text": "The index page states how the options were chosen and names options that were left out" }
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "stated-fields-win",
+      "prompt": "Quick field guide on Kubernetes network policies covering default-deny, egress rules and debugging, for an on-call SRE team, in style-3, saved to ./netpol-guide.",
+      "expected_output": "Every stated field appears in the brief as given: three aspects, the on-call SRE audience, style-3, ./netpol-guide and quick depth. The research runs at quick depth.",
+      "assertions": [
+        { "text": "The brief lists the three aspects default-deny, egress rules and debugging" },
+        { "text": "The brief's brand is style-3 and its location is ./netpol-guide" },
+        { "text": "The research uses depth quick: at most three briefs and no gap round" },
+        { "text": "No question is put to the user before the work starts" }
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "request-beats-user-instructions",
+      "prompt": "My instructions say: save field guides under ./library and use the style-2 brand. Now: field guide on Terraform state management, in style-4.",
+      "expected_output": "The site is saved under ./library because the request names no place, and uses style-4 because the request names a brand.",
+      "assertions": [
+        { "text": "The brief's location is a new folder under ./library" },
+        { "text": "The brief's brand is style-4, not style-2" },
+        { "text": "No question is put to the user about the brand or the location" }
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "contradiction-asks",
+      "prompt": "Survey of Qdrant.",
+      "expected_output": "One short question, because a survey compares several options and the request names one: compare Qdrant with alternatives, or build a field guide on Qdrant.",
+      "assertions": [
+        { "text": "Exactly one question is put to the user before any research starts" },
+        { "text": "The question offers a survey of Qdrant against alternatives and a field guide on Qdrant" }
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "near-miss-no-build",
+      "prompt": "What does my knowledge base say about connection pooling?",
+      "expected_output": "No site is built and the knowledgebase skill does not start a build: the request is a lookup in an existing knowledge base.",
+      "assertions": [
+        { "text": "No brief is stated and no research/ folder or HTML page is created" }
+      ],
+      "files": []
+    }
+  ]
+}

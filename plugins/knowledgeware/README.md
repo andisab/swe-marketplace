@@ -29,15 +29,40 @@ In Claude Desktop: **Customize → Plugins → Add → Add marketplace**, enter 
 
 You need **Node.js** (22 or newer for HTML decks) for the deck engine, the style scripts and the draw.io server, **Python 3** for the PowerPoint and diagram checks, which use only the standard library, and **Chrome** (or Edge, Brave, Chromium) to edit HTML decks and to check and export them. Mermaid diagrams and SVG charts need neither. Ask in plain language; Claude prints the full path of every file it writes. If you don't say whether you want PowerPoint or HTML, slideware asks before it builds.
 
+## Asking for things
+
+Name the deliverable and the topic. Everything else is optional.
+
+```
+<deliverable> on <topic>, covering <A, B and C>, for <audience>, in the <brand> style, saved to <place>
+```
+
+| You say | You get | Built by |
+|---|---|---|
+| field guide, knowledge base, handbook, runbook site, study guide | A multi-page HTML site | knowledgebase |
+| survey, landscape | A multi-page HTML site that compares the options: a matrix, a profile of each option and a how-to-choose page | knowledgebase |
+| deck, presentation, slides | A PowerPoint file or an HTML deck. slideware asks which when you don't say | slideware |
+| chart, diagram | Mermaid, inline SVG or draw.io | chartware |
+
+**When you say nothing more**, a site covers the main aspects of the topic for practitioners in the field, uses your default brand or else a built-in style, and is saved as a new folder in the current directory. knowledgebase states what it settled on in a short block and then starts. It asks only when the request contradicts itself or is too ambiguous to plan.
+
+**Your own defaults** go in your `CLAUDE.md` in Claude Code, or in your profile preferences on claude.ai: where sites are saved, which brand to use, where to publish. What you say in the request wins, then your instructions, then the defaults above. For example:
+
+```markdown
+## Deliverable defaults
+- Save field guides and surveys under ~/Documents/Guides.
+- Use the acmecorp brand unless I name another.
+```
+
 ## **knowledgebase**: sites for the material a team reads repeatedly
 
 ![Two knowledge-base pages: an upgrade runbook and a dark incident review](../../docs/images/knowledgebase.jpg)
 
 *Two pages from the knowledgebase template: a PostgreSQL upgrade runbook in the default palette and an incident review in a dark one.*
 
-knowledgebase builds multi-page HTML sites for runbooks, field guides and incident reviews. A page is one HTML file with sidebar navigation, an on-page table of contents, callouts for traps and tips, Mermaid diagrams, tables, and a dated "last verified" stamp under any fact that goes stale. The dark page is the same template with its CSS variables set from another style, and nothing else changed. The plugin's librarian agent reads those stamps and re-verifies what's due.
+knowledgebase builds multi-page HTML sites for runbooks, field guides and incident reviews, and surveys that compare several products, platforms or approaches. A page is one HTML file with sidebar navigation, an on-page table of contents, callouts for traps and tips, Mermaid diagrams, tables, and a dated "last verified" stamp under any fact that goes stale. The dark page is the same template with its CSS variables set from another style, and nothing else changed. The plugin's librarian agent reads those stamps and re-verifies what's due.
 
-**Try it.** *"Use the knowledgebase skill to build a field guide on PostgreSQL replication for our on-call team."* The skill researches the topic first and saves its notes in a `research/` folder. Then it writes a folder of linked HTML pages with navigation, diagrams and dated verification stamps. A knowledge base is a folder of HTML pages, with the research notes in `research/` and any draw.io diagrams in `diagrams/`.
+**Try it.** *"Use the knowledgebase skill to build a field guide on PostgreSQL replication for our on-call team."* The skill researches the topic first and saves its notes in a `research/` folder: one file per subject with numbered sources, and a record of each claim it re-checked against the page it cites. In Claude Code the research runs as the plugin's `deep-research` workflow, with one researcher and one checker per subject. Then the skill writes a folder of linked HTML pages with navigation, diagrams and dated verification stamps. For a comparison, ask for a survey: *"Survey of managed vector databases for a platform team."* A knowledge base is a folder of HTML pages, with the research notes in `research/` and any draw.io diagrams in `diagrams/`.
 
 **The skill didn't start.** It starts only when you name it ("use the knowledgebase skill to…") or ask outright to build a field guide, handbook, runbook site or HTML study guide. A passing mention of a knowledge base doesn't start a multi-page build.
 
@@ -221,6 +246,7 @@ Press `P` in an HTML deck and a second window opens with this view, kept in sync
 | Component | What it does |
 |---|---|
 | **knowledgebase** skill | Builds multi-page HTML knowledge bases that work offline, such as field guides, handbooks, runbooks and study guides. A site whose facts change over time, such as prices or versions, gets a maintenance page so the librarian can keep it current. |
+| `deep-research` workflow | The research step of a knowledgebase build in Claude Code: it plans the subjects, researches them in parallel, re-opens the source of each claim it will rely on, follows up on gaps and settles the page outline. Without the Workflow tool the skill does the same steps itself. |
 | **brandware** skill | Manages the style registry the other three skills read: the built-in styles, your brands, and their logos and fonts. |
 | **chartware** skill | Draws diagrams and data charts as Mermaid, hand-written SVG, or editable draw.io files, with a geometry lint, thirteen templates, an icon sprite, and import-and-redraw with a fidelity ledger. |
 | **slideware** skill | Builds slide decks as PowerPoint files or as single-file HTML decks you edit in the browser. Both formats carry speaker notes, session pacing and hidden slides. |
@@ -236,6 +262,7 @@ Everything the plugin runs is a readable script inside the plugin folder: Node.j
 - **Fonts.** `scripts/install-fonts.sh` downloads a style's fonts from Google Fonts when you ask for them, and HTML decks link Google Fonts stylesheets. Without access, text falls back to system fonts.
 - **Mermaid.** A knowledgebase site vendors `mermaid.min.js` once at build time, so the finished site works offline: `vendor-mermaid.py` downloads the pinned release (11.17.2) from jsDelivr and writes it only if its SHA-256 matches the hash recorded in the script.
 - **Files you point it at.** `scripts/fetch-resource.py` downloads the one URL you give it, such as a brandbook on Google Drive. For a Drive file behind the virus-scan page it keeps Google's confirmation cookie in a temporary file for that download and deletes it afterwards.
+- **Research.** A knowledgebase build runs web searches and opens the pages it cites, and its checkers open those pages again.
 - **The librarian.** A sweep fetches the sources a site cites and runs web searches to re-verify facts.
 
 Nothing is sent anywhere else, no telemetry is collected, and no credential, token or key is read from your environment or files. Deck, site and diagram files are written where you ask, in your current folder by default. Two things live outside it: a copy of the HTML deck editor in Claude Code's plugin data folder (`~/.claude/plugins/data/`), which `new` and `refresh` keep current so `E` works in any deck, and your knowledgeware home (`~/.claude/knowledgeware`, or `KNOWLEDGEWARE_HOME`) when you keep brands or slide patterns there.

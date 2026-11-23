@@ -1,6 +1,6 @@
 ---
 name: knowledgebase
-description: Generate professional multi-page HTML knowledge bases and study guides for software engineering, data science, and AI/ML work — field guides, solution handbooks, service catalogs, team runbooks, onboarding documentation, and technical study resources. Produces self-contained, offline-capable HTML sites with sidebar navigation, scrollspy TOC, light/dark theming, Mermaid diagrams, and verification stamps, written in a rigorous senior-engineer voice. Activate ONLY when the user explicitly invokes this skill by name ("/knowledgebase", "use the knowledgebase skill to...") or by its former names "study-guide" / "knowledgeware", or unambiguously asks to BUILD one of this skill's deliverables — a field guide, handbook, runbook site, or multi-page HTML study guide / reference site. Do NOT activate merely because the word "knowledgebase" or "knowledge base" appears in conversation — e.g., mentions of the Joplin knowledge base, Memory MCP, or querying/updating some existing knowledge base are NOT triggers.
+description: Generate professional multi-page HTML knowledge bases and study guides for software engineering, data science, and AI/ML work — field guides, solution handbooks, service catalogs, team runbooks, onboarding documentation, technical study resources, and surveys that compare products, platforms or approaches. Produces self-contained, offline-capable HTML sites with sidebar navigation, light/dark theming, Mermaid diagrams, and verification stamps. Activate ONLY when the user explicitly invokes this skill by name ("/knowledgebase", "use the knowledgebase skill to...") or by its former names "study-guide" / "knowledgeware", or unambiguously asks to BUILD one of this skill's deliverables — a field guide, handbook, runbook site, survey or landscape site, or multi-page HTML study guide / reference site. Do NOT activate merely because the word "knowledgebase" or "knowledge base" appears in conversation — e.g., querying or updating an existing knowledge base is NOT a trigger.
 ---
 
 # Knowledgebase: Technical Knowledge-Base Generator
@@ -19,17 +19,35 @@ Write as a **seasoned senior solutions architect / staff engineer** producing a 
 - **Honest uncertainty wins.** Anything not confirmed against a primary source is marked `(unverified)`. An honest gap plus a verification plan beats a confident wrong number. Never invent figures.
 - **Citations are clickable.** Whenever a source has a URL, cite it as a live link (`<a href="…" target="_blank" rel="noopener">`) — in refs callouts, footnotes, inline source mentions, and the maintenance page's volatility/fact-checking tables alike. A bare domain name or plain-text title the reader must google is a broken citation.
 
+## The brief: settle it, state it, start
+
+A request needs only a deliverable word and a topic. Resolve everything else into a brief:
+
+| Field | From the request, otherwise |
+|---|---|
+| Type | "survey", "landscape" or "compare …" selects `references/types/survey.md`. Anything else selects `references/types/field-guide.md` |
+| Aspects | "covering A, B and C". Otherwise open: the main aspects for the audience |
+| Audience | "for <audience>". Otherwise practitioners in the field |
+| Brand | A named brand or style. Otherwise the brandware resolution contract (below) |
+| Location | "save to <place>". Otherwise a new folder named for the site, in the current directory |
+| Depth | "quick" or "deep". Otherwise standard |
+
+- **Precedence:** what the request says, then the user's own instructions (their CLAUDE.md or profile may name a library folder, a brand or a place to publish), then the defaults above.
+- **State the brief** in one short block before starting: type, aspects, audience, brand, location and depth. Then start. Don't ask the user to confirm defaults.
+- **Ask only** when the request contradicts itself or one of the user's instructions, or when the topic is too ambiguous to plan.
+- **Publishing** anywhere other than the folder is the user's instruction to give. Build the folder first, then follow it.
+
 ## Process pipeline
 
 Follow the phases in order. For a small resource (1–4 pages) run them solo; for larger sites, fan out subagents per the parallel-build playbook in `references/build-process.md`.
 
 ### 1. Scope and page map
-Agree (or infer) the site's purpose, audience, and page list before writing anything. Organize navigation by **the reader's workflow** (phases of a process, decision order), not by source material. Define the full nav ONCE — every page carries identical nav markup. Plan a `quick-reference` page (numbers, traps, checklists) and a `maintenance` page (see §5) for any site with volatile facts. Mark each page in the map **instructional** (its job is to teach the reader to apply something: a study guide, training material, onboarding, a tutorial) or **reference** (the reader looks things up or follows it: a runbook, field guide, catalog, handbook, quick-reference, maintenance or spec page). The mark decides whether the page gets scenario drills (§Content quality bar); a site is often mostly reference with a few instructional pages, or the reverse.
+Read the brief's type file in `references/types/` first: it lists the pages this kind of site needs and the questions each page must answer. Then agree (or infer) the site's purpose, audience, and page list before writing anything. Organize navigation by **the reader's workflow** (phases of a process, decision order), not by source material. Define the full nav ONCE — every page carries identical nav markup. Plan a `quick-reference` page (numbers, traps, checklists) and a `maintenance` page (see §5) for any site with volatile facts. Mark each page in the map **instructional** (its job is to teach the reader to apply something: a study guide, training material, onboarding, a tutorial) or **reference** (the reader looks things up or follows it: a runbook, field guide, catalog, handbook, quick-reference, maintenance or spec page). The mark decides whether the page gets scenario drills (§Content quality bar); a site is often mostly reference with a few instructional pages, or the reverse.
 
 ### 2. Research first, write second
 - Prioritize **official documentation** above everything; then reputable engineering sources. When sources disagree, say so and treat official docs as truth.
-- Research findings land in a `research/` folder as markdown, each file with source URLs, a `Last verified: YYYY-MM-DD` date, and an explicit **unverified-items section**. Pages are built FROM research files, never from memory alone.
-- For multi-topic sites, run parallel research agents (one per domain) before any page writing. Give each a bounded brief and require the unverified-items section.
+- Research findings land in the site's `research/` folder, to the contract in `references/research-contract.md`: one file per brief with numbered sources and an unverified section, the claims that were re-checked against their sources, and a locked outline and glossary. Pages are built FROM these files, never from memory alone.
+- For a site of more than about four pages, run the **deep-research workflow** (`references/build-process.md` Phase A). It plans the briefs from the type file, researches them in parallel, re-opens the source of every checked claim, follows up on gaps and locks the outline. Without the Workflow tool, do the same phase by hand; the files are the same.
 
 ### 3. Build pages from the template
 Use `templates/page-template.html` (this skill's directory). It provides: Anthropic-palette CSS with dark mode, adaptive width (`clamp(900px, 86vw, 1400px)`), sticky sidebar nav + mobile nav, scrollspy on-page TOC, horizontally scrollable table wrappers, and Mermaid wiring. Full mechanics, placeholder semantics, HTML idiom catalog (callouts, cards, scenario drills, stamps), and diagram rules: **read `references/formatting.md` before writing the first page.**
