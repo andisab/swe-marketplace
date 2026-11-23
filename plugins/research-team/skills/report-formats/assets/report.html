@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector database pricing, November 2026</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --fg: #1b1d21; --muted: #5a5f69; --line: #d8dbe1;
+  --soft: #f4f5f7; --accent: #1f5fbf; --flag: #7a4f00; --flag-bg: #fff4d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171b; --fg: #e5e7eb; --muted: #9da3ae; --line: #30343c;
+    --soft: #1d2026; --accent: #86b4ff; --flag: #f1c96b; --flag-bg: #2c2512;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 2.5rem 1rem 4rem; background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+header, main, footer { max-width: 46rem; margin: 0 auto; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0.2rem 0 0.6rem; }
+h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.2rem 0 0.6rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 0.4rem; }
+p, ul, ol { margin: 0 0 1rem; }
+a { color: var(--accent); }
+.kind { margin: 0; color: var(--muted); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.summary { font-size: 1.1rem; }
+.cite { font-size: 0.8em; text-decoration: none; vertical-align: super; line-height: 0; }
+.unverified { color: var(--flag); background: var(--flag-bg); border-radius: 3px; padding: 0 0.3em; font-size: 0.85em; white-space: nowrap; }
+.table-wrap { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: 0.85rem; padding-top: 0.4rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
+th { background: var(--soft); font-weight: 600; }
+blockquote { margin: 0 0 1rem; padding: 0.1rem 0 0.1rem 1rem; border-left: 3px solid var(--line); color: var(--muted); }
+code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--soft); padding: 0.1em 0.3em; border-radius: 3px; }
+.verification { color: var(--muted); font-size: 0.9rem; }
+.sources { font-size: 0.92rem; padding-left: 1.4rem; }
+.sources li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+@media print {
+  body { padding: 0; }
+  a { color: inherit; }
+  h2 { break-after: avoid; }
+  table, blockquote { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- Replace everything inside <header>, <main> and <footer> with the report. Keep <head> and <style> as they are, except <title> and the lang attribute. -->
+
+<header>
+  <p class="kind">Technical survey</p>
+  <h1>Vector database pricing, November 2026</h1>
+  <p class="meta">22 November 2026 · 6 sources</p>
+</header>
+
+<main>
+  <p class="summary">One paragraph: what was compared, on which criteria, and the finding that matters most.</p>
+
+  <h2 id="comparison">Comparison</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>Prices as listed on 22 November 2026.</caption>
+      <thead>
+        <tr><th>Service</th><th>Free tier</th><th>Price at 10M vectors</th><th>Hosting</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Example A</td><td>Yes</td><td>$70 per month<a class="cite" href="#src-1">[1]</a></td><td>Managed</td></tr>
+        <tr><td>Example B</td><td>No</td><td>$95 per month<a class="cite" href="#src-2">[2]</a> <span class="unverified">(unverified)</span></td><td>Managed or self-hosted</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="example-a">Example A</h2>
+  <p>A paragraph of findings. Each fact carries a numbered link to its source.<a class="cite" href="#src-1">[1]</a></p>
+
+  <h2 id="open-questions">Open questions</h2>
+  <ul>
+    <li>A fact the research could not settle, and what would settle it.</li>
+  </ul>
+
+  <h2 id="sources">Sources</h2>
+  <p class="verification">Checked on 22 November 2026: 9 claims verified, 1 unverified, 1 corrected or dropped. Other facts are cited from the research notes and were not re-checked.</p>
+  <ol class="sources">
+    <li id="src-1"><a href="https://example.com/pricing">Example A pricing</a>, Example A.</li>
+    <li id="src-2"><a href="https://example.org/plans">Example B plans</a>, Example B.</li>
+  </ol>
+</main>
+
+<footer>
+  <p>Research report written from web sources on 22 November 2026. Prices, limits and versions change; check the linked source before relying on one.</p>
+</footer>
+
+</body>
+</html>

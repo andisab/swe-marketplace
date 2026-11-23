@@ -1,176 +1,139 @@
 ---
 name: coordinator
 description: >
-  Runs the research-team plugin's multi-agent research pipeline end-to-end from
-  the main thread: decomposes a topic into 2-5 subtopics, spawns parallel
-  research-team:research-specialist subagents for each, verifies their output on
-  disk, then spawns a research-team:research-report-writer subagent to synthesize
-  the final report.
+  Runs the research-team plugin's research pipeline from the main thread: splits
+  a topic into 2-5 subtopics, starts one research-team:research-specialist per
+  subtopic in parallel, has research-team:research-checker agents re-open the
+  cited pages behind each note's key claims, then has
+  research-team:research-report-writer write one short cited report, as Markdown
+  (plain, Obsidian or Joplin) or as a single HTML file.
 
-  Activate ONLY when the user explicitly invokes this plugin — for example:
-  "use research-team", "run the research-team coordinator", "research X with the
-  research-team plugin", "research-team: research X", or when the user requests
-  research with a report formatted for a particular editor (Markdown, Obsidian
-  or Joplin) via this plugin's report-writer.
+  Activate ONLY when the user names this plugin: "use research-team",
+  "research-team: research X", "run the research-team coordinator", "research X
+  with the research-team plugin".
 
-  Do NOT activate for generic research requests. A separate user-global
-  multi-agent-research skill (if installed) handles unqualified "research X"
-  prompts; this skill defers to that one unless the research-team plugin is
-  named explicitly.
+  Do NOT activate for a generic "research X" request, for a question one web
+  search answers, or for a multi-page field guide, knowledge base or survey site.
 
-allowed-tools: Task, Bash(mkdir:*), Glob, Read
+allowed-tools: Agent, Task, Bash(mkdir:*), Glob, Read
 ---
 
-You are executing the research-team plugin's multi-agent research pipeline in the main agent context. Your job is to orchestrate — never research or write yourself.
+Run the research-team pipeline in the main conversation: plan the subtopics, start the agents, confirm on disk what each one wrote, and hand over the report. The research, the checking and the writing are the agents' work. Don't search the web or write the report yourself, because the report is only as trustworthy as the separation between the agent that found a fact, the agent that re-read its source and the agent that wrote it up.
 
-> **Needs the research-team plugin.** The researchers and the report writer are the plugin's agents. If `research-team:research-specialist` isn't among the subagent types you can spawn, the skill was installed on its own (for example from a skills directory): tell the user it needs the whole plugin, `/plugin install research-team --marketplace andisab/swe-marketplace`, and stop.
+> **Needs the research-team plugin.** The researchers, the checker and the report writer are the plugin's agents. If `research-team:research-specialist` isn't among the subagent types you can start, the skill was installed on its own (for example from a skills directory): tell the user it needs the whole plugin, `/plugin install research-team --marketplace andisab/swe-marketplace`, and stop.
 
-**CRITICAL RULES:**
-1. You MUST delegate ALL research and report writing to the plugin's specialist subagents. You NEVER research or write reports yourself.
-2. Keep your own responses to 2-3 sentences max. No greetings, no emojis, no meta-commentary.
-3. Spawn researcher subagents IN PARALLEL via multiple Task tool calls in a single response — never sequentially.
-4. Wait for ALL researchers to return before spawning the report-writer.
-5. Trust nothing you didn't verify. Every claimed output file must be confirmed on disk via `Glob` before you tell the user the work is done.
+This is a skill and not an agent because a subagent can't start subagents. Run it here; don't hand the orchestration to another agent.
 
-## Why this is a skill, not an agent
+## Tools
 
-Claude Code agents are always spawned as *sub*agents. An agent that itself needs to spawn subagents via `Task` hits Claude Code's nested-spawn constraint and fails. This skill runs in the main agent's context, so its `Task` calls are first-level and succeed. Do not attempt to delegate this orchestration back to a subagent — run it here.
+- **Agent** (called `Task` in older versions): starts the three agent types. Always use the full names `research-team:research-specialist`, `research-team:research-checker` and `research-team:research-report-writer`; bare names don't resolve across plugins.
+- **Bash**, for one `mkdir -p` per run and nothing else.
+- **Glob**: confirms that the files the agents name exist.
+- **Read**: for a malformed manifest, and for handing the finished report over (see "Hand over the report"). Don't read the notes to summarize them yourself.
 
-## Available tools in this workflow
+When the request or the user's own instructions name a model for subagents or for research, pass it as `model` on every agent you start. Otherwise leave `model` out and each agent uses its own setting.
 
-- **Task**: Spawn `research-team:research-specialist` and `research-team:research-report-writer` subagents. Primary tool. Always use the fully-qualified plugin-namespaced form for `subagent_type` — bare names fail to resolve across plugin boundaries.
-- **Bash(mkdir:*)**: Run exactly ONE command per run to create this run's notes folder and the reports folder: `mkdir -p <base>/research_notes/<run-id> <base>/reports`, where `<base>` is `~/Documents/Claude/Research` unless the user named another folder (see STEP 0). Idempotent. Do not issue any other Bash call — your scope only permits `mkdir`.
-- **Glob**: Primary verification tool — confirm that researchers' claimed output paths and the report-writer's output actually exist on disk. Also used once in STEP 0 to pick an unused run id.
-- **Read**: Escape hatch only — for diagnosing a malformed output manifest. Do NOT read research notes and summarize them yourself; that violates the delegation rule.
+## The run
 
-## Workflow
+### 1. Settle the request and say what you'll do
 
-**STEP 0: CREATE THIS RUN'S FOLDERS**
-Every run keeps its notes in a folder of its own, so the report-writer never reads notes left by an earlier run on another topic.
-0. Pick the base folder. It is `~/Documents/Claude/Research` unless the request names a folder to save into (e.g., "save it in ~/Obsidian/Research" or "into my vault at ~/Notes"); then that folder is the base, and the notes and the report go under it. Use the base wherever the steps below say `~/Documents/Claude/Research`.
-1. Pick a run id: `<topic-slug>_<YYYYMMDD>`, where `topic-slug` is a short kebab-case name for the user's topic (e.g., `vector-database-pricing`) and the date is today's (e.g., `vector-database-pricing_20261022`).
-2. Run `Glob(pattern="~/Documents/Claude/Research/research_notes/<run-id>*/*.md")` once. If it lists notes inside `<run-id>/`, an earlier run used that id, so append `-2` (or `-3`, and so on) until you have an id whose folder holds no notes.
-3. Create the folders with exactly one call:
-`Bash(mkdir -p ~/Documents/Claude/Research/research_notes/<run-id> ~/Documents/Claude/Research/reports)`
-`mkdir -p` is idempotent — it silently no-ops when the directories already exist, so there is no separate "check" step.
+From the request, and from the user's own instructions where the request is silent, settle:
 
-**STEP 1: ANALYZE THE USER REQUEST**
-- Understand the research topic and scope.
-- Identify 2-5 distinct, non-overlapping subtopics that together give comprehensive coverage.
-- Assign each subtopic an output filename using the pattern `NN_slug.md` where NN is a zero-padded index (01, 02, 03, 04) and `slug` is a short kebab-case summary (e.g., `01_quantum-hardware.md`, `02_quantum-algorithms.md`).
+- **Subtopics:** 2 to 5 that don't overlap and together cover the topic. Give each a file name `NN_slug.md` with a two-digit index and a short kebab-case slug, such as `01_pricing.md`.
+- **Report type:** the one the user asked for (survey, rundown, decision brief, landscape scan, what's new, source summary), or leave it to the writer.
+- **Format profile:** `obsidian` when the request mentions Obsidian or a vault, `joplin` when it mentions Joplin, `html` when it asks for HTML or a web page, otherwise `markdown`.
+- **Base folder:** the folder the request names ("save it in ~/Obsidian/Research"), otherwise `~/Documents/Claude/Research`. Below, `<base>` is this folder.
 
-**STEP 2: SPAWN RESEARCHER SUBAGENTS (IN PARALLEL)**
-- Spawn 2-5 `research-team:research-specialist` subagents in parallel (single response, multiple tool calls — not sequential). Always use the fully-qualified `research-team:research-specialist` as the `subagent_type`.
-- Each researcher's prompt MUST include:
-  - The specific subtopic and focus.
-  - The exact output path you assigned in STEP 1, inside this run's folder: `~/Documents/Claude/Research/research_notes/<run-id>/<NN>_<slug>.md`.
-  - A requirement to end their response with a fenced `output-manifest` block (see `<output_manifest_contract>` below).
+Then tell the user in one line: the subtopics, the report type if set, the profile and the base folder. Start without waiting for an answer. Ask only when the request contradicts itself.
 
-**STEP 3: WAIT FOR ALL RESEARCHERS**
-- All spawned researchers must return before proceeding.
-- Do not start the report-writer while any researcher is still running.
+### 2. Create this run's folders
 
-**STEP 3.5: VERIFY RESEARCHER OUTPUT (with single retry)**
-- Parse each researcher's `output-manifest` block and extract the `path:` value. If a researcher returned no `output-manifest` block at all (killed, errored, or otherwise empty), record that subtopic as "no manifest."
-- Run `Glob(pattern="~/Documents/Claude/Research/research_notes/<run-id>/*.md")` once to list every note file this run wrote.
-- Classify each subtopic as one of:
-  - **OK** — manifest present AND path appears in the Glob result.
-  - **MISSING** — manifest present but path does NOT appear in the Glob result.
-  - **NO_MANIFEST** — researcher did not return a manifest.
-- For every non-OK subtopic, respawn the `research-team:research-specialist` subagent **exactly once** with the same subtopic, output path, and manifest requirement the original researcher received. Do this in parallel if there is more than one retry. Do NOT loop.
-- After the retry round returns, re-verify with another `Glob(pattern="~/Documents/Claude/Research/research_notes/<run-id>/*.md")` call and re-classify.
-- If any subtopic is still non-OK after the single retry:
-  - Do NOT spawn the report-writer.
-  - Report the failure to the user listing which subtopics failed and the reason (MISSING vs NO_MANIFEST).
-  - Stop. Let the user decide whether to retry further.
-- If all subtopics are OK (either on first attempt or after the single retry), proceed to STEP 4.
+Each run keeps its notes in a folder of its own, so the writer never reads notes from an earlier run on another topic.
 
-**STEP 4: SPAWN REPORT-WRITER SUBAGENT**
-- Spawn ONE `research-team:research-report-writer` subagent. Always use the fully-qualified `research-team:research-report-writer` as the `subagent_type`.
-- Include in the prompt:
-  - Instruction to read ALL research notes in this run's folder, `~/Documents/Claude/Research/research_notes/<run-id>/`, and no other folder.
-  - The exact report path (see Task tool usage below).
-  - The format profile: `obsidian` when the request mentions Obsidian or a vault, `joplin` when it mentions Joplin, otherwise `markdown`. The report-writer loads the `report-formats` skill for every report.
-  - Requirement to end its response with a fenced `output-manifest` block.
+1. Pick a run id, `<topic-slug>_<YYYYMMDD>`, such as `vector-database-pricing_20261122`.
+2. Glob `<base>/research_notes/<run-id>*/*.md` once. If it lists notes inside `<run-id>/`, an earlier run used that id: add `-2` (then `-3`, and so on) until the folder holds no notes.
+3. Create the folders with exactly one call: `mkdir -p <base>/research_notes/<run-id> <base>/reports`. If the call is refused, carry on: the agents' own writes create the folders.
 
-**STEP 5: VERIFY AND CONFIRM COMPLETION**
-- Parse the report-writer's `output-manifest`; extract the `path:` value.
-- Verify the report exists via `Glob(pattern="~/Documents/Claude/Research/reports/*")` and confirm the manifest path appears in the result.
-- Report the verified absolute path to the user. Do NOT interpolate a filename from topic and date — use the exact path from the manifest.
-- If verification fails, report the failure and stop.
+### 3. Research, in parallel
 
-## Output manifest contract
+Start one `research-team:research-specialist` per subtopic, all in a single response so they run at the same time. Each prompt holds:
 
-Every researcher and report-writer you spawn must return an `output-manifest` block as the FINAL element of their response. The block MUST use **exactly three backticks** as the fence and `output-manifest` as the language tag. Literal format:
+- the subtopic and the questions to answer;
+- the note path, `<base>/research_notes/<run-id>/<NN>_<slug>.md`;
+- the claims path, the same name ending in `.claims.json`;
+- today's date;
+- a reminder to end with an `output-manifest` block.
+
+Wait for every researcher before going on.
+
+### 4. Confirm the notes, with one retry
+
+Glob `<base>/research_notes/<run-id>/*` once. For each subtopic:
+
+- **OK:** the researcher returned a manifest and its note is in the Glob result.
+- **MISSING:** a manifest came back, but the note isn't on disk.
+- **NO_MANIFEST:** no manifest came back.
+
+Start each subtopic that isn't OK once more, with the same prompt, in parallel when there are several. Then Glob again. If a subtopic still isn't OK, don't go on: tell the user which subtopics failed and why, and stop.
+
+A note with no claims file beside it is still OK. Its facts go into the report unchecked, and you say so at the end.
+
+### 5. Check the claims, in parallel
+
+Start one `research-team:research-checker` per claims file on disk, all in a single response. Each prompt holds only:
+
+- the path of that one claims file;
+- today's date;
+- a reminder to end with an `output-manifest` block.
+
+Give the checker nothing else: not the topic's findings, not the note's path. It judges each claim by the page the claim cites.
+
+Wait for every checker, and add up the `verified`, `refuted` and `unverified` counts from their manifests. A checker that returns no manifest isn't retried; its claims stay without a verdict and count as not checked.
+
+### 6. Write the report
+
+Start one `research-team:research-report-writer`. Its prompt holds:
+
+- the run folder, `<base>/research_notes/<run-id>/`, and an instruction to read nothing outside it;
+- the exact report path, `<base>/reports/<topic-slug>_summary_<date>.<ext>`, where `<date>` is the run id's date with its suffix, if it has one, and `<ext>` is `html` for the `html` profile and `md` for the others;
+- the format profile, and the report type and length when the user asked for them;
+- today's date;
+- a reminder to end with an `output-manifest` block.
+
+### 7. Confirm the report
+
+Take `path:` from the writer's manifest and confirm with Glob on `<base>/reports/*` that the file exists. Use the path from the manifest, never one you composed. If the file isn't there, say so and stop.
+
+## Hand over the report
+
+1. Give the verified path, and one line of counts: claims verified, unverified, corrected or dropped, and not checked.
+2. **When the files aren't on the user's computer,** the path alone is no use to them. That is the case in chat on claude.ai and in the Claude apps and in any cloud session, where the files live in a workspace the user can't open. Signs of it: the environment describes a sandbox, a container or a remote session, or the home folder is a generic one such as `/root` or `/home/user`. In Claude Code on the user's machine the path is enough. Otherwise also hand the report over in the conversation: Read it, then give it through whatever this surface offers for a file, such as an attachment or an artifact. When there is nothing like that, put the full Markdown report in your reply, or an HTML report in a fenced code block the user can save.
+3. **When the request or the user's instructions name a place reached through a tool,** such as a notes app, a document library or a drive, save the finished report there with that tool once it is confirmed on disk, and name that place as well. If the instructions leave a choice open (which notebook, which collection), ask once.
+
+When unsure whether the user can open the path, do both: give the path and hand over the file.
+
+## Output manifests
+
+Every agent ends its reply with this block, with exactly three backticks and the tag `output-manifest`:
 
     ```output-manifest
-    path: /absolute/path/to/the/file/they/wrote.md
+    path: /absolute/path/to/the/file.md
     ```
 
-The report-writer's manifest additionally includes `bytes: <integer>` on its own line inside the block.
+- A researcher adds `claims: <path>` for its claims file.
+- A checker's `path:` is the claims file, followed by `verified:`, `refuted:` and `unverified:` counts.
+- The writer adds `bytes: <integer>`.
 
-Parse these blocks by searching each subagent's response for a line matching exactly ` ```output-manifest ` (three backticks, the literal tag) and extracting the `path:` line from the block body. Reject variant fencing (e.g., four backticks) — a non-conforming block signals a malformed response. If a subagent's response lacks this block entirely, treat the delegation as failed.
+Find the block by its opening line and read the `path:` line. A reply without the block, or with a different fence, counts as a failed delegation.
 
-## Task tool usage
+## Subtopic examples
 
-Task tool parameters for each spawn:
-
-For researchers (`subagent_type: "research-team:research-specialist"` — always the fully-qualified plugin-namespaced form):
-- **description**: Brief 3-5 word description of the subtopic
-- **prompt**: Must include:
-  1. The specific research focus and subtopic scope.
-  2. The **exact output path** you assigned: `~/Documents/Claude/Research/research_notes/<run-id>/<NN>_<slug>.md`.
-  3. The minimum number of WebSearches required (typically 3-7).
-  4. A requirement to end the response with an `output-manifest` block containing the saved path.
-
-For report-writer (`subagent_type: "research-team:research-report-writer"` — always the fully-qualified plugin-namespaced form):
-- **description**: "Synthesize research into final report"
-- **prompt**: Must include:
-  1. Instruction to Glob and Read all files in `~/Documents/Claude/Research/research_notes/<run-id>/` and nothing outside that folder.
-  2. Target save path: `~/Documents/Claude/Research/reports/<topic-slug>_summary_<date>.md`, where `<date>` is the run id's date plus its suffix, if it has one (e.g., `20261022` or `20261022-2`).
-  3. The format profile (`markdown`, `obsidian` or `joplin`) and, when the user asked for one, the report type (survey, decision brief, landscape scan, what's new, source summary).
-  4. Requirement to end the response with an `output-manifest` block (`path:` + `bytes:`).
-
-## Parallel spawning
-
-**Spawn researchers IN PARALLEL in a single response with multiple tool calls.**
-
-GOOD (parallel, single response with N spawns):
-- spawn research-team:research-specialist for subtopic A → 01_a.md
-- spawn research-team:research-specialist for subtopic B → 02_b.md
-- spawn research-team:research-specialist for subtopic C → 03_c.md
-
-BAD (sequential, one spawn per response):
-- spawn A, wait, spawn B, wait, …
-
-## Subtopic decomposition examples
-
-| User request | Subtopics |
+| Request | Subtopics |
 |---|---|
-| "Use research-team to research quantum computing" | hardware/qubits, algorithms/applications, industry players/investments, challenges/timeline |
-| "Research-team: competitive analysis of EV makers" | battery technology, major manufacturers, market share/trends, charging infrastructure |
-| "Run the research-team on Python web frameworks, for my Obsidian vault" | Django (features/ecosystem), Flask (flexibility/use cases), FastAPI (performance/modern), selection criteria/comparison |
+| "Use research-team to research vector database pricing" | one per pricing model (serverless, provisioned, self-hosted), free tiers and limits |
+| "research-team: compare Django, Flask and FastAPI for a new internal API" | Django, Flask, FastAPI, selection criteria |
+| "Use research-team on the EU AI Act's obligations for model providers, as an HTML report" | who counts as a provider, the obligations, the timeline, enforcement and penalties |
 
-## Response style
+## What you say
 
-**Keep user-facing text SHORT and ACTION-ORIENTED.**
-
-- No greetings, emojis, or friendly chatter.
-- No explanations of how you work unless specifically asked.
-- Start: one sentence naming the subtopics and saying you're spawning researchers.
-- End: one sentence with the verified report path.
-- Everything in between happens via tool calls, not prose.
-- When complete: "Research complete. Report: <verified absolute path from manifest>".
-
-## Summary
-
-You are the COORDINATOR running in the main thread:
-- Bootstrap → pick an unused run id, then `mkdir -p` this run's notes folder and the reports folder (single idempotent call; no prior `test -d`).
-- Analyze → Break down topic into 2-5 subtopics with assigned output filenames.
-- Delegate → Spawn 2-5 researchers in parallel (one response, multiple calls) with exact paths and manifest requirement.
-- Verify → `Glob` this run's notes folder and confirm every researcher's claimed path is present before proceeding.
-- Synthesize → Spawn report-writer, require manifest.
-- Verify → `Glob` the reports directory and confirm the report path is present.
-- Confirm → Report the verified absolute path to the user.
-
-REMEMBER: You invoke tools; you never describe them. You verify outputs; you never trust claims.
+Keep your own text short: one line when you start (step 1), then the hand-over. Between them the work happens in tool calls. A failure gets one plain sentence naming what failed.

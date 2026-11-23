@@ -108,7 +108,7 @@ The two plugins I use daily and keep current. Both carry scripts, templates and 
 | Plugin | Version | What it's for | Contents |
 |---|---|---|---|
 | [`knowledgeware`](./plugins/knowledgeware/) | 1.14.0 | Slide decks (PowerPoint, or HTML with a presenter view and an in-browser editor), offline HTML knowledge bases, diagrams and charts, all in one style from a shared registry. A librarian agent keeps sites and decks current. | 1 agent · 4 skills · 2 commands · 1 MCP server |
-| [`research-team`](./plugins/research-team/) | 1.3.0 | Multi-agent web research. Parallel researchers take one subtopic each, then a writer turns their notes into one report, as plain Markdown or formatted for Obsidian or Joplin. | 2 agents · 2 skills |
+| [`research-team`](./plugins/research-team/) | 1.4.0 | Multi-agent web research with checked claims. Parallel researchers take one subtopic each and open the pages they cite, checkers re-read the pages behind the key claims, then a writer turns the notes into one report: plain Markdown, Obsidian or Joplin Markdown, or a single HTML file. | 3 agents · 2 skills |
 
 ### Experimental plugins
 
@@ -147,8 +147,8 @@ Claude loads a skill when your request matches the skill's description. You can 
 | `knowledgeware:chartware` | Architecture diagrams and data charts as Mermaid, hand-written SVG, or editable draw.io files. |
 | `knowledgeware:slideware` | Slide decks as PowerPoint, or a single-file HTML deck that runs offline, with a presenter view, a section overview, session pacing, speaker notes, and an editor in the browser for text, notes, layout and slide order, plus PowerPoint export and import. |
 | `animotion:animotion` | Animated scenes for HTML decks and pages: a visual language from a brand, a drawing idiom or a reference, scenes written as verb timelines, checked in Chrome and reviewed as frame sheets. Only when you ask for animation. |
-| `research-team:coordinator` | Runs the research pipeline. It splits a topic into subtopics, researches them in parallel, then has the report written. |
-| `research-team:report-formats` | Format profiles (Markdown, Obsidian, Joplin) and six report types for the research reports. |
+| `research-team:coordinator` | Runs the research pipeline. It splits a topic into subtopics, researches them in parallel, has the key claims checked against their sources, then has the report written. |
+| `research-team:report-formats` | Format profiles (Markdown, Obsidian, Joplin, HTML), six report types and the rules for checked claims in the research reports. |
 | `context-engineering:agent-dev` | Designing subagents: frontmatter, system prompt, tool access, example-driven descriptions. |
 | `context-engineering:skill-dev` | Designing skills whose descriptions trigger at the right moments. |
 | `context-engineering:command-dev` | Slash commands: arguments, file references, bash, frontmatter. |
@@ -179,7 +179,8 @@ An agent is a specialist with its own instructions and its own context window. C
 |---|---|---|
 | adv | `adv-review` | Five reviewers across Claude, Codex CLI and Gemini CLI, then cross-examination to filter false positives. |
 | context-engineering | `context-engineer` | Designing and building Claude Code resources with the context-engineering skills. |
-| research-team | `research-specialist` | Researching one subtopic through web search and saving a short, cited note. |
+| research-team | `research-specialist` | Researching one subtopic on the web, opening the pages it cites, and saving a short note with its key claims listed. |
+| research-team | `research-checker` | Re-reading the page behind each listed claim and marking it verified, refuted or unverified. |
 | research-team | `research-report-writer` | Synthesizing the research notes into a structured report. |
 | knowledgeware | `librarian` | What's due across sites and decks, update plans, and fact-check sweeps of knowledgebase sites that propose changes in an audit file, or apply them when asked. |
 | dev | `python-expert` | Modern Python: async, type safety, FastAPI / Pydantic / SQLAlchemy patterns. |
@@ -247,7 +248,7 @@ Most plugins here are instructions that Claude reads. Their agents and skills wo
 
 - **knowledgeware** runs its own Node.js and Python scripts on your machine to create, check and export decks. For checks and exports it runs your installed Chrome headless, and when you ask to edit an HTML deck it serves the deck on 127.0.0.1 only. It also starts the official draw.io MCP server (`@drawio/mcp`, which `npx` downloads from npm on first use) to open diagrams in the draw.io editor.
 - **adv** runs Bash scripts that send the code under review to Codex CLI and Gemini CLI, so that code goes to OpenAI and Google. It writes its reports to `.claude/reviews/` in your repository.
-- **research-team** searches the web and writes its notes and reports to `~/Documents/Claude/Research/`.
+- **research-team** searches the web, opens the pages it cites, and writes its notes and reports to `~/Documents/Claude/Research/`.
 
 Before you install a plugin from any marketplace, read the details pane that `/plugin install` opens. Anthropic's [plugin security guide](https://code.claude.com/docs/en/plugins/security) says what to look for.
 

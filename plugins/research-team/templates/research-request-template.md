@@ -1,68 +1,61 @@
-# Research Request Examples
+# Research request examples
 
-This document provides flexible examples of research requests that activate the research-team plugin. These are reference examples only - actual requests can vary widely.
+Requests that start a research-team run, and what each part of a request changes. The coordinator starts only when the request names the plugin.
 
-## Basic Research Request
-
-```
-Research the latest developments in quantum computing
-```
-
-**What happens:**
-- Lead coordinator breaks into 4 subtopics
-- Spawns parallel researchers for each angle
-- Synthesizes findings into comprehensive report
-
-## Market Research
+## The shape of a request
 
 ```
-Do a competitive analysis of electric vehicle manufacturers
+Use research-team to research <topic> [as a <report type>] [for <editor> | as HTML] [, save it in <folder>]
 ```
 
-**Focus areas might include:**
-- Market share and growth trends
-- Technology differentiation
-- Major players and positioning
-- Future outlook and projections
+Only the topic is needed. Everything left out gets a default: the writer picks the report type from the findings, the format is plain Markdown, and the files go under `~/Documents/Claude/Research`.
 
-## Technical Comparison
+## Examples
 
 ```
-Research Python web frameworks - I need to choose one for my project
+Use research-team to research vector database pricing.
 ```
 
-**Typical coverage:**
-- Feature comparison (Django, Flask, FastAPI, etc.)
-- Performance characteristics
-- Ecosystem and community
-- Use case recommendations
-
-## Industry Analysis
+Two to five subtopics, a Markdown report of 500 to 800 words in `~/Documents/Claude/Research/reports/`.
 
 ```
-Research the AI chip market and major players
+research-team: compare Django, Flask and FastAPI for a new internal API, as a decision brief.
 ```
 
-**Common subtopics:**
-- Market size and growth
-- Key companies (NVIDIA, AMD, Intel, startups)
-- Technology trends
-- Supply chain considerations
-
-## With Formatting Preference
+One subtopic per framework and one for selection criteria. The writer uses the decision brief's sections.
 
 ```
-Research neural architecture search for my Obsidian vault, save it in ~/Obsidian/Research
+Use research-team to research the EU AI Act's obligations for model providers, for my Obsidian vault, and save it in ~/Obsidian/Research.
 ```
 
-**Special handling:**
-- The writer uses the Obsidian profile of the report-formats skill (properties block, callouts)
-- Outputs markdown with proper formatting
-- Optimized for note-taking application
+The report gets an Obsidian properties block and callouts, and the notes and the report go under `~/Obsidian/Research/`.
 
-## Notes
+```
+Use research-team to research what changed in PostgreSQL 18, as an HTML report.
+```
 
-- Research requests can be any length from one sentence to detailed briefs
-- More specific requests lead to more targeted research
-- Name Obsidian or Joplin for that editor's format; plain Markdown is the default. Name a folder to save somewhere other than ~/Documents/Claude/Research
-- The coordinator adapts to request complexity (2-5 subtopics)
+A what's-new digest saved as one self-contained `.html` file.
+
+```
+research-team: a detailed technical rundown of DuckDB's extension system, about 1,500 words.
+```
+
+A named report type and a length; the coordinator passes both to the writer.
+
+## What doesn't start a run
+
+```
+Research the latest developments in quantum computing.
+```
+
+No plugin name, so the coordinator stays out of it. That keeps a question one search can answer from starting up to eleven agents.
+
+## Words that change the result
+
+| In the request | Effect |
+|---|---|
+| "survey", "rundown", "decision brief", "landscape scan", "what's new", "summary of <source>" | Sets the report type |
+| "for my Obsidian vault", "for Joplin" | Sets the Markdown profile for that editor |
+| "as HTML", "an HTML report", "a web page" | One self-contained `.html` file |
+| "save it in <folder>" | Notes and report go under that folder |
+| A length, such as "about 1,500 words" | Replaces the 500 to 800 word default |

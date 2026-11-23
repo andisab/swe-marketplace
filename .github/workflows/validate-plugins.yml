@@ -42,6 +42,8 @@ jobs:
         run: node plugins/knowledgeware/tests/slideware-engine-test.js
       - name: Test knowledgebase's deep-research workflow script
         run: node plugins/knowledgeware/tests/deep-research-workflow-test.js
+      - name: Test research-team's prompt contract
+        run: node plugins/research-team/tests/contract-test.js
       - name: Test animotion's timeline and source index
         run: node plugins/animotion/tests/runtime-test.js && node plugins/animotion/tests/cli-test.js && node plugins/animotion/tests/sources-test.js
 
