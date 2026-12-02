@@ -142,6 +142,10 @@ ok("the shipped styles' frontmatter is strict YAML (no unquoted colons)");
 const inv = JSON.parse(node([path.join(PLUGIN, "scripts", "list-styles.js"), "--json"], project));
 const fc = inv.find(e => e.name === "folderco");
 assert(fc && fc.isDefault && fc.layout === "folder" && fc.hasTokens && fc.hasAssets); ok("list-styles reports layout, cache, assets and the project default");
+const onlyDefaults = node([path.join(PLUGIN, "scripts", "list-styles.js"), "--default"], project);
+assert(!/WARNING/.test(onlyDefaults) && /marker → folderco \(brandbook; not shown by this filter\)/.test(onlyDefaults)); ok("list-styles --default checks the marker against the whole registry");
+const onlyBrands = node([path.join(PLUGIN, "scripts", "list-styles.js"), "--brands"], project);
+assert(!/WARNING/.test(onlyBrands) && !/not shown by this filter/.test(onlyBrands)); ok("list-styles says nothing extra when the filter shows the marked brand");
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`registry-test: ${n} passed`);

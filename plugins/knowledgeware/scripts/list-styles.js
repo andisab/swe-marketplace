@@ -57,7 +57,8 @@ function inventory() {
 
 function main() {
   const flags = new Set(process.argv.slice(2));
-  let inv = inventory();
+  const all = inventory();
+  let inv = all;
   if (flags.has("--default")) inv = inv.filter(b => b.kind === "default");
   if (flags.has("--brands") || flags.has("--custom")) inv = inv.filter(b => b.kind !== "default");
 
@@ -97,8 +98,13 @@ function main() {
   const def = defaultBrand();
   const pm = projectMarker();
   if (pm) console.log(`project marker ${pm.file} names "${pm.name}"\n`);
-  if (def && !inv.some(b => b.name === def)) {
-    console.log(`WARNING: the ${pm ? ".knowledgeware" : "DEFAULT"} marker names "${def}", which is not in the registry.\n`);
+  // Check the marker against the whole registry, not the filtered listing.
+  const marker = pm ? ".knowledgeware" : "DEFAULT";
+  const hit = def ? all.find(b => b.name === def) : null;
+  if (def && !hit) {
+    console.log(`WARNING: the ${marker} marker names "${def}", which is not in the registry.\n`);
+  } else if (hit && !inv.includes(hit)) {
+    console.log(`${marker} marker → ${def} (${hit.kind === "default" ? "default style" : "brandbook"}; not shown by this filter)\n`);
   }
   const brandsHome = USER_BRANDS_DIR || "styles/brands";
   console.log(`${inv.length} total. Add a default style → styles/<name>/brand.md. Add a brandbook → ${brandsHome}/<name>/brand.md (see the brandware skill). Set a default brand → echo <name> > ${brandsHome}/DEFAULT.`);
