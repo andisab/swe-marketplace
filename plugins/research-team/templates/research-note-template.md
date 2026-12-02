@@ -1,63 +1,90 @@
-# Research Note Format Examples
+# A research note and its claims file
 
-Research specialists save concise findings (3-4 paragraphs max) using variations of these flexible formats. These are examples only - actual notes adapt to the topic.
+A sample of what one researcher saves for one subtopic, and what the claims file looks like after the checker has been through it. The names, prices and URLs are invented. The formats are defined in `agents/research-specialist.md` and `agents/research-checker.md`.
 
-## Example 1: Technology Research Note
+## The note: `01_serverless.md`
 
-**Topic: Quantum Computing Hardware**
+```markdown
+# Serverless pricing for managed vector databases
+Researched: 2026-11-22
 
-Recent developments show significant progress in quantum hardware, with companies achieving 100+ qubit systems and improved error rates. Multiple approaches (superconducting, ion trap, photonic) are being pursued simultaneously.
+## Findings
 
-**Key Sources:**
-- IBM Research: 433-qubit Osprey processor with improved coherence times (ibm.com/quantum)
-- Nature: Ion trap systems achieving 99.9% gate fidelity in lab conditions (nature.com/articles/...)
-- Google Quantum AI: Progress toward fault-tolerant quantum computing via surface codes (blog.google/quantum)
+**How is serverless usage billed?**
+Example A bills per million read units and per gigabyte stored, with no charge while an index is idle [1]. Example B bills per query and adds a minimum of $25 per month on its standard plan [2].
 
-**Summary:** Hardware is advancing rapidly across multiple architectures, though practical quantum advantage for most applications remains 5-10 years away. Error correction is the current bottleneck.
+**What does the free tier include?**
+Example A's free tier allows 5 indexes per project and 2 GB of storage [1]. Example B has no free tier and offers a 14-day trial instead [2].
 
----
+**Where do the two disagree with third-party comparisons?**
+An independent comparison lists Example B's minimum as $20 per month [3]; Example B's own pricing page, the primary source, says $25 [2].
 
-## Example 2: Market Analysis Note
+## Sources
+1. Pricing, https://example.com/pricing, primary. Example A's own pricing page.
+2. Plans and billing, https://example.org/plans, primary. Example B's own pricing page.
+3. Vector database price comparison 2026, https://example.net/compare, secondary. An independent blog's comparison table.
 
-**Topic: Electric Vehicle Adoption Trends**
+## Not confirmed
+Whether Example A charges for cross-region replication. Its pricing page doesn't mention it; its sales team or a billing FAQ would settle it.
+```
 
-EV sales reached 14% of global auto market in 2024, up from 9% in 2023, with China leading at 35% market penetration. Battery costs have dropped below critical threshold enabling price parity with ICE vehicles.
+## The claims file as the researcher writes it: `01_serverless.claims.json`
 
-**Key Sources:**
-- BloombergNEF: Global EV sales hit 18M units in 2024, doubled since 2022 (bloomberg.com/energy)
-- IEA Report: Battery pack costs fell to $115/kWh, crossing economic viability threshold (iea.org/evoutlook)
-- McKinsey: 60% of consumers in major markets now considering EVs for next purchase (mckinsey.com/automotive)
+```json
+[
+  {
+    "id": "c1",
+    "text": "Example A's free tier allows 5 indexes per project.",
+    "url": "https://example.com/pricing",
+    "quote": "Free: up to 5 indexes per project"
+  },
+  {
+    "id": "c2",
+    "text": "Example B's standard plan has a minimum of $25 per month.",
+    "url": "https://example.org/plans",
+    "quote": "Standard: $25 monthly minimum"
+  },
+  {
+    "id": "c3",
+    "text": "Example B offers a 14-day trial.",
+    "url": "https://example.org/plans",
+    "quote": "Start a 14-day trial"
+  }
+]
+```
 
-**Summary:** Market has crossed tipping point with cost parity and strong consumer interest, though charging infrastructure gaps remain in developing markets.
+## The same file after the checker
 
----
+```json
+[
+  {
+    "id": "c1",
+    "text": "Example A's free tier allows 5 indexes per project.",
+    "url": "https://example.com/pricing",
+    "quote": "Free: up to 5 indexes per project",
+    "verdict": "verified",
+    "note": "",
+    "asOf": "2026-11-22"
+  },
+  {
+    "id": "c2",
+    "text": "Example B's standard plan has a minimum of $25 per month.",
+    "url": "https://example.org/plans",
+    "quote": "Standard: $25 monthly minimum",
+    "verdict": "refuted",
+    "note": "The page now says \"Standard: $30 monthly minimum\".",
+    "asOf": "2026-11-22"
+  },
+  {
+    "id": "c3",
+    "text": "Example B offers a 14-day trial.",
+    "url": "https://example.org/plans",
+    "quote": "Start a 14-day trial",
+    "verdict": "unverified",
+    "note": "The page doesn't mention a trial.",
+    "asOf": "2026-11-22"
+  }
+]
+```
 
-## Example 3: Competitive Analysis Note
-
-**Topic: Major AI Chip Companies**
-
-NVIDIA dominates with 80%+ market share in AI training chips, though competition intensifying from AMD, Intel, and specialized startups. Custom chips (Google TPU, AWS Trainium) growing for inference workloads.
-
-**Key Sources:**
-- JPMorgan Analysis: NVIDIA controls 82% of AI accelerator market (jpm.com/tech-research)
-- AMD Investor Day: MI300 series targeting 10% market share by 2025 (amd.com/investors)
-- SemiAnalysis: Hyperscalers spending $50B+ on custom AI chips (semianalysis.com)
-
-**Summary:** Market remains heavily concentrated but seeing diversification, especially in inference where power efficiency matters more than raw performance.
-
----
-
-## Key Characteristics
-
-**Length:** 3-4 short paragraphs maximum
-**Sources:** 3-5 top sources with URLs when available
-**Citation Style:** One sentence per source showing key finding
-**Focus:** Critical findings only, not comprehensive coverage
-**Format:** Markdown with clear sections
-
-## Notes
-
-- These are flexible examples, not rigid templates
-- Actual research notes adapt to topic complexity
-- All information must come from WebSearch results
-- Conciseness is critical - report writer will expand
+The writer then states c1 with its source, gives $30 for c2 (what the page says) or leaves the figure out, and either marks c3 "(unverified)" or drops it.

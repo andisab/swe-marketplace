@@ -145,8 +145,8 @@
     {
       "name": "research-team",
       "source": "./plugins/research-team",
-      "description": "Multi-agent research system for comprehensive topic investigation. The research-team:coordinator skill decomposes a topic into subtopics, spawns parallel research-specialist subagents, and delegates synthesis to a report-writer — all from the main agent thread so nested-spawn constraints don't apply. Reports are plain Markdown by default, with Obsidian and Joplin profiles and five report templates.",
-      "version": "1.3.0",
+      "description": "Multi-agent web research with checked claims. The research-team:coordinator skill splits a topic into subtopics, runs parallel researchers that open every page they cite, has independent checkers re-read the pages behind each note's key claims, then has a writer produce one short cited report. Reports are plain Markdown by default, with Obsidian and Joplin profiles, a self-contained HTML profile and six report types.",
+      "version": "1.4.0",
       "author": {
         "name": "Andis A. Blukis",
         "email": "andis.blukis@gmail.com",
@@ -171,6 +171,7 @@
       "strict": true,
       "agents": [
         "./agents/research-specialist.md",
+        "./agents/research-checker.md",
         "./agents/research-report-writer.md"
       ],
       "skills": [
@@ -191,7 +192,7 @@
       "name": "knowledgeware",
       "source": "./plugins/knowledgeware",
       "description": "Style-driven deliverable suite: slide decks (PowerPoint or HTML), multi-page HTML knowledge bases, and diagrams/data charts (Mermaid, SVG, or draw.io) that all render from one shared brand/style registry. Works out of the box with 5 built-in styles; add your own brand once and every deliverable matches. A librarian agent keeps sites and decks current: what's due, update plans, and scheduled fact-check sweeps.",
-      "version": "1.13.1",
+      "version": "1.14.0",
       "author": {
         "name": "Andis A. Blukis",
         "email": "andis.blukis@gmail.com",

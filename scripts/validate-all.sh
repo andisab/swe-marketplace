@@ -106,6 +106,16 @@ if ! node plugins/knowledgeware/tests/slideware-engine-test.js; then
   failed=1
 fi
 
+# knowledgebase's deep-research workflow script, run against fake agents (no Workflow tool, no network)
+if ! node plugins/knowledgeware/tests/deep-research-workflow-test.js; then
+  failed=1
+fi
+
+# research-team: the coordinator, the agents, the format rules and the HTML template still agree (no network, no model)
+if ! node plugins/research-team/tests/contract-test.js; then
+  failed=1
+fi
+
 # animotion: the timeline core, the file handling and checks, and the source index (no browser); then the runtime
 # and the playback policy in Chrome (skipped without one)
 for t in runtime-test cli-test sources-test render-test policy-test; do
